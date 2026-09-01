@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | TestFlow{% endblock %}
+
+{% block top_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <div>
+        <div class="eyebrow">OVERVIEW</div>
+
+        <h1>Testing Dashboard</h1>
+
+        <p>
+            Monitor execution progress, quality metrics and recent activity.
+        </p>
+    </div>
+
+    <a href="{{ url_for('test_cases') }}"
+       class="btn btn-primary">
+
+        <i class="bi bi-plus-lg"></i>
+        Manage Test Cases
+
+    </a>
+
+</div>
+
+
+<div class="metric-grid">
+
+    <div class="metric-card">
+
+        <div class="metric-icon">
+            <i class="bi bi-list-check"></i>
+        </div>
+
+        <div>
+            <span>Total Test Cases</span>
+            <strong>{{ metrics.total }}</strong>
+        </div>
+
+    </div>
+
+
+    <div class="metric-card">
+
+        <div class="metric-icon success-icon">
+            <i class="bi bi-check-circle"></i>
+        </div>
+
+        <div>
+            <span>Passed</span>
+            <strong>{{ metrics.passed }}</strong>
+        </div>
+
+    </div>
+
+
+    <div class="metric-card">
+
+        <div class="metric-icon danger-icon">
+            <i class="bi bi-x-circle"></i>
+        </div>
+
+        <div>
+            <span>Failed</span>
+            <strong>{{ metrics.failed }}</strong>
+        </div>
+
+    </div>
+
+
+    <div class="metric-card">
+
+        <div class="metric-icon warning-icon">
+            <i class="bi bi-slash-circle"></i>
+        </div>
+
+        <div>
+            <span>Blocked</span>
+            <strong>{{ metrics.blocked }}</strong>
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="dashboard-grid">
+
+    <div class="panel">
+
+        <div class="panel-header">
+
+            <div>
+                <h3>Execution Coverage</h3>
+                <p>Percentage of test cases executed.</p>
+            </div>
+
+            <strong class="large-value">
+                {{ metrics.coverage }}%
+            </strong>
+
+        </div>
+
+        <div class="progress-track">
+
+            <div class="progress-fill"
+                 style="width: {{ metrics.coverage }}%">
+            </div>
+
+        </div>
+
+        <div class="metric-foot">
+
+            <span>
+                {{ metrics.executed }} executed
+            </span>
+
+            <span>
+                {{ metrics.not_run }} not run
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <div class="panel">
+
+        <div class="panel-header">
+
+            <div>
+                <h3>Result Distribution</h3>
+                <p>Current test status breakdown.</p>
+            </div>
+
+        </div>
+
+        <div class="distribution">
+
+            <div>
+                <span>Pass Rate</span>
+                <strong>{{ metrics.pass_rate }}%</strong>
+            </div>
+
+            <div>
+                <span>Fail Rate</span>
+                <strong>{{ metrics.fail_rate }}%</strong>
+            </div>
+
+            <div>
+                <span>Blocked</span>
+                <strong>{{ metrics.blocked_rate }}%</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="panel">
+
+    <div class="panel-header">
+
+        <div>
+            <h3>Recent Test Cases</h3>
+            <p>Latest activity in your workspace.</p>
+        </div>
+
+        <a href="{{ url_for('test_cases') }}"
+           class="text-link">
+
+            View all
+            <i class="bi bi-arrow-right"></i>
+
+        </a>
+
+    </div>
+
+
+    {% if recent %}
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Test Case</th>
+                    <th>Suite</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for item in recent %}
+
+                <tr>
+
+                    <td>
+                        <strong>
+                            TC-{{ "%03d"|format(item.id) }}
+                        </strong>
+                        <div class="table-title">
+                            {{ item.title }}
+                        </div>
+                    </td>
+
+                    <td>{{ item.suite_name }}</td>
+
+                    <td>
+                        <span class="priority {{ item.priority|lower }}">
+                            {{ item.priority }}
+                        </span>
+                    </td>
+
+                    <td>
+
+                        <span class="status-badge {{ item.status|lower|replace(' ', '-') }}">
+
+                            {% if item.status == "Passed" %}
+                                <i class="bi bi-check-circle"></i>
+                            {% elif item.status == "Failed" %}
+                                <i class="bi bi-x-circle"></i>
+                            {% elif item.status == "Blocked" %}
+                                <i class="bi bi-slash-circle"></i>
+                            {% else %}
+                                <i class="bi bi-clock"></i>
+                            {% endif %}
+
+                            {{ item.status }}
+
+                        </span>
+
+                    </td>
+
+                    <td>
+                        <a class="icon-button"
+                           href="{{ url_for('execution', case_id=item.id) }}">
+
+                            <i class="bi bi-arrow-up-right"></i>
+
+                        </a>
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+
+        <i class="bi bi-clipboard2-check"></i>
+
+        <h3>No test cases yet</h3>
+
+        <p>Create your first test case to start tracking execution.</p>
+
+        <a href="{{ url_for('test_cases') }}"
+           class="btn btn-primary">
+
+            Create Test Case
+
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

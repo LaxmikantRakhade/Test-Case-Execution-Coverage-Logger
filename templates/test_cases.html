@@ -1,0 +1,353 @@
+{% extends "base.html" %}
+
+{% block title %}Test Cases | TestFlow{% endblock %}
+
+{% block top_title %}Test Cases{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <div>
+        <div class="eyebrow">WORKSPACE</div>
+        <h1>Test Cases</h1>
+        <p>Create, organize and execute your test cases.</p>
+    </div>
+
+</div>
+
+
+<div class="panel">
+
+    <div class="panel-header">
+
+        <div>
+            <h3>Create Test Case</h3>
+            <p>Define a new test scenario.</p>
+        </div>
+
+    </div>
+
+
+    <form method="POST"
+          action="{{ url_for('add_test_case') }}">
+
+        <div class="form-grid">
+
+            <div class="form-group">
+
+                <label>Test Case Title</label>
+
+                <input
+                    type="text"
+                    name="title"
+                    class="form-control"
+                    placeholder="e.g. Verify valid user login"
+                    required>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>Test Suite</label>
+
+                <select
+                    name="suite_id"
+                    class="form-control"
+                    required>
+
+                    <option value="">
+                        Select suite
+                    </option>
+
+                    {% for suite in suites %}
+
+                    <option value="{{ suite.id }}">
+                        {{ suite.name }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>Priority</label>
+
+                <select
+                    name="priority"
+                    class="form-control">
+
+                    <option>High</option>
+                    <option selected>Medium</option>
+                    <option>Low</option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label>Description</label>
+
+            <textarea
+                name="description"
+                class="form-control"
+                rows="3"
+                placeholder="Describe the objective of this test case..."></textarea>
+
+        </div>
+
+
+        <button
+            type="submit"
+            class="btn btn-primary">
+
+            <i class="bi bi-plus-lg"></i>
+            Create Test Case
+
+        </button>
+
+    </form>
+
+</div>
+
+
+<div class="panel">
+
+    <div class="panel-header">
+
+        <div>
+            <h3>Test Case Library</h3>
+            <p>Search and manage test scenarios.</p>
+        </div>
+
+    </div>
+
+
+    <form method="GET"
+          action="{{ url_for('test_cases') }}"
+          class="filter-bar">
+
+        <div class="search-box">
+
+            <i class="bi bi-search"></i>
+
+            <input
+                type="text"
+                name="search"
+                value="{{ search }}"
+                placeholder="Search test cases or suites...">
+
+        </div>
+
+
+        <select name="status"
+                class="filter-select">
+
+            <option value="">All Statuses</option>
+
+            <option value="Passed"
+                {% if selected_status == "Passed" %}selected{% endif %}>
+                Passed
+            </option>
+
+            <option value="Failed"
+                {% if selected_status == "Failed" %}selected{% endif %}>
+                Failed
+            </option>
+
+            <option value="Blocked"
+                {% if selected_status == "Blocked" %}selected{% endif %}>
+                Blocked
+            </option>
+
+            <option value="Not Run"
+                {% if selected_status == "Not Run" %}selected{% endif %}>
+                Not Run
+            </option>
+
+        </select>
+
+
+        <select name="priority"
+                class="filter-select">
+
+            <option value="">All Priorities</option>
+
+            <option value="High"
+                {% if selected_priority == "High" %}selected{% endif %}>
+                High
+            </option>
+
+            <option value="Medium"
+                {% if selected_priority == "Medium" %}selected{% endif %}>
+                Medium
+            </option>
+
+            <option value="Low"
+                {% if selected_priority == "Low" %}selected{% endif %}>
+                Low
+            </option>
+
+        </select>
+
+
+        <button class="btn btn-secondary"
+                type="submit">
+
+            <i class="bi bi-funnel"></i>
+            Filter
+
+        </button>
+
+    </form>
+
+
+    {% if cases %}
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Test Case</th>
+                    <th>Suite</th>
+                    <th>Priority</th>
+                    <th>Steps</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for case in cases %}
+
+                <tr>
+
+                    <td>
+                        <strong>
+                            TC-{{ "%03d"|format(case.id) }}
+                        </strong>
+                    </td>
+
+                    <td>
+
+                        <div class="table-title">
+                            {{ case.title }}
+                        </div>
+
+                        <small class="muted">
+                            {{ case.description or "No description" }}
+                        </small>
+
+                    </td>
+
+                    <td>{{ case.suite_name }}</td>
+
+                    <td>
+
+                        <span class="priority {{ case.priority|lower }}">
+                            {{ case.priority }}
+                        </span>
+
+                    </td>
+
+                    <td>
+                        {{ case.step_count }}
+                    </td>
+
+                    <td>
+
+                        <span class="status-badge {{ case.status|lower|replace(' ', '-') }}">
+
+                            {% if case.status == "Passed" %}
+                                <i class="bi bi-check-circle"></i>
+                            {% elif case.status == "Failed" %}
+                                <i class="bi bi-x-circle"></i>
+                            {% elif case.status == "Blocked" %}
+                                <i class="bi bi-slash-circle"></i>
+                            {% else %}
+                                <i class="bi bi-clock"></i>
+                            {% endif %}
+
+                            {{ case.status }}
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <div class="action-group">
+
+                            <a
+                                href="{{ url_for('execution', case_id=case.id) }}"
+                                class="btn btn-small btn-primary">
+
+                                <i class="bi bi-play-fill"></i>
+                                Execute
+
+                            </a>
+
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('delete_test_case', case_id=case.id) }}"
+                                onsubmit="return confirm('Delete this test case?');">
+
+                                <button
+                                    class="icon-button danger-button"
+                                    type="submit">
+
+                                    <i class="bi bi-trash3"></i>
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+
+        <i class="bi bi-search"></i>
+
+        <h3>No test cases found</h3>
+
+        <p>
+            Create a test case or change your filters.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

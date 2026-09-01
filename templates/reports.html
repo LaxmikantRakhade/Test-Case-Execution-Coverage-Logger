@@ -1,0 +1,348 @@
+{% extends "base.html" %}
+
+{% block title %}Reports | TestFlow{% endblock %}
+
+{% block top_title %}Reports{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <div>
+
+        <div class="eyebrow">ANALYTICS</div>
+
+        <h1>Test Reports</h1>
+
+        <p>
+            Review execution results, coverage and quality metrics.
+        </p>
+
+    </div>
+
+
+    <div class="button-group">
+
+        <a
+            href="{{ url_for('download_csv') }}"
+            class="btn btn-secondary">
+
+            <i class="bi bi-filetype-csv"></i>
+            Download CSV
+
+        </a>
+
+
+        <a
+            href="{{ url_for('download_report') }}"
+            class="btn btn-primary">
+
+            <i class="bi bi-download"></i>
+            Download Report
+
+        </a>
+
+    </div>
+
+</div>
+
+
+<div class="metric-grid">
+
+    <div class="metric-card">
+        <div class="metric-icon">
+            <i class="bi bi-list-check"></i>
+        </div>
+
+        <div>
+            <span>Total</span>
+            <strong>{{ metrics.total }}</strong>
+        </div>
+    </div>
+
+
+    <div class="metric-card">
+        <div class="metric-icon success-icon">
+            <i class="bi bi-check-circle"></i>
+        </div>
+
+        <div>
+            <span>Passed</span>
+            <strong>{{ metrics.passed }}</strong>
+        </div>
+    </div>
+
+
+    <div class="metric-card">
+        <div class="metric-icon danger-icon">
+            <i class="bi bi-x-circle"></i>
+        </div>
+
+        <div>
+            <span>Failed</span>
+            <strong>{{ metrics.failed }}</strong>
+        </div>
+    </div>
+
+
+    <div class="metric-card">
+        <div class="metric-icon coverage-icon">
+            <i class="bi bi-pie-chart"></i>
+        </div>
+
+        <div>
+            <span>Coverage</span>
+            <strong>{{ metrics.coverage }}%</strong>
+        </div>
+    </div>
+
+</div>
+
+
+<div class="dashboard-grid">
+
+    <div class="panel">
+
+        <div class="panel-header">
+
+            <div>
+                <h3>Execution Coverage</h3>
+                <p>Executed versus total test cases.</p>
+            </div>
+
+            <strong class="large-value">
+                {{ metrics.coverage }}%
+            </strong>
+
+        </div>
+
+
+        <div class="progress-track">
+
+            <div class="progress-fill"
+                 style="width: {{ metrics.coverage }}%">
+            </div>
+
+        </div>
+
+
+        <div class="metric-foot">
+
+            <span>
+                {{ metrics.executed }} executed
+            </span>
+
+            <span>
+                {{ metrics.not_run }} remaining
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <div class="panel">
+
+        <div class="panel-header">
+
+            <div>
+                <h3>Quality Breakdown</h3>
+                <p>Current result distribution.</p>
+            </div>
+
+        </div>
+
+
+        <div class="quality-list">
+
+            <div>
+                <span>Pass Rate</span>
+                <strong>{{ metrics.pass_rate }}%</strong>
+            </div>
+
+            <div>
+                <span>Fail Rate</span>
+                <strong>{{ metrics.fail_rate }}%</strong>
+            </div>
+
+            <div>
+                <span>Blocked Rate</span>
+                <strong>{{ metrics.blocked_rate }}%</strong>
+            </div>
+
+            <div>
+                <span>Not Run</span>
+                <strong>{{ metrics.not_run_rate }}%</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="panel">
+
+    <div class="panel-header">
+
+        <div>
+            <h3>Suite Summary</h3>
+            <p>Testing results grouped by suite.</p>
+        </div>
+
+    </div>
+
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Suite</th>
+                    <th>Total</th>
+                    <th>Passed</th>
+                    <th>Failed</th>
+                    <th>Blocked</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for suite in suite_metrics %}
+
+                <tr>
+
+                    <td>
+                        <strong>{{ suite.name }}</strong>
+                    </td>
+
+                    <td>{{ suite.total }}</td>
+
+                    <td class="success-text">
+                        {{ suite.passed or 0 }}
+                    </td>
+
+                    <td class="danger-text">
+                        {{ suite.failed or 0 }}
+                    </td>
+
+                    <td>
+                        {{ suite.blocked or 0 }}
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5">
+                        No suite data available.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<div class="panel">
+
+    <div class="panel-header">
+
+        <div>
+            <h3>Execution History</h3>
+            <p>Previously completed test executions.</p>
+        </div>
+
+    </div>
+
+
+    {% if executions %}
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Test Case</th>
+                    <th>Suite</th>
+                    <th>Status</th>
+                    <th>Executed By</th>
+                    <th>Date & Time</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for execution in executions %}
+
+                <tr>
+
+                    <td>
+                        <strong>
+                            TC-{{ "%03d"|format(execution.test_case_id) }}
+                        </strong>
+
+                        <div class="table-title">
+                            {{ execution.test_title }}
+                        </div>
+                    </td>
+
+                    <td>{{ execution.suite_name }}</td>
+
+                    <td>
+
+                        <span class="status-badge {{ execution.status|lower|replace(' ', '-') }}">
+                            {{ execution.status }}
+                        </span>
+
+                    </td>
+
+                    <td>
+                        {{ execution.executed_by }}
+                    </td>
+
+                    <td>
+                        {{ execution.execution_time }}
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+
+        <i class="bi bi-clock-history"></i>
+
+        <h3>No execution history</h3>
+
+        <p>Completed executions will appear here.</p>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

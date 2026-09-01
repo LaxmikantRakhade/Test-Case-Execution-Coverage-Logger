@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Settings | TestFlow{% endblock %}
+
+{% block top_title %}Settings{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <div>
+
+        <div class="eyebrow">SYSTEM</div>
+
+        <h1>Settings</h1>
+
+        <p>Customize your workspace experience.</p>
+
+    </div>
+
+</div>
+
+
+<div class="panel">
+
+    <div class="settings-row">
+
+        <div class="settings-icon">
+            <i class="bi bi-palette"></i>
+        </div>
+
+        <div class="settings-info">
+
+            <h3>Appearance</h3>
+
+            <p>
+                Switch between light and dark workspace themes.
+            </p>
+
+        </div>
+
+
+        <button
+            type="button"
+            class="theme-toggle large-toggle"
+            id="settingsThemeToggle">
+
+            <i class="bi bi-sun-fill"
+               id="settingsThemeIcon"></i>
+
+            <span id="settingsThemeText">
+                Light
+            </span>
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<div class="panel">
+
+    <div class="settings-row">
+
+        <div class="settings-icon">
+            <i class="bi bi-info-circle"></i>
+        </div>
+
+        <div class="settings-info">
+
+            <h3>Workspace</h3>
+
+            <p>
+                TestFlow — Test Management & Execution Platform
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

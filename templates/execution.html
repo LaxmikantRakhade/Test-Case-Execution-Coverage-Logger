@@ -1,0 +1,384 @@
+{% extends "base.html" %}
+
+{% block title %}Execution | TestFlow{% endblock %}
+
+{% block top_title %}Test Execution{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <div>
+
+        <a href="{{ url_for('test_cases') }}"
+           class="back-link">
+
+            <i class="bi bi-arrow-left"></i>
+            Back to Test Cases
+
+        </a>
+
+        <div class="eyebrow">EXECUTION</div>
+
+        <h1>
+            TC-{{ "%03d"|format(case.id) }}
+            — {{ case.title }}
+        </h1>
+
+        <p>
+            {{ case.suite_name }}
+            ·
+            <strong>{{ case.priority }}</strong>
+        </p>
+
+    </div>
+
+</div>
+
+
+<div class="panel">
+
+    <div class="execution-summary">
+
+        <div>
+
+            <span class="eyebrow">CURRENT STATUS</span>
+
+            <div class="summary-status">
+
+                <span class="status-badge {{ case.status|lower|replace(' ', '-') }}">
+
+                    {% if case.status == "Passed" %}
+                        <i class="bi bi-check-circle"></i>
+                    {% elif case.status == "Failed" %}
+                        <i class="bi bi-x-circle"></i>
+                    {% elif case.status == "Blocked" %}
+                        <i class="bi bi-slash-circle"></i>
+                    {% else %}
+                        <i class="bi bi-clock"></i>
+                    {% endif %}
+
+                    {{ case.status }}
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="execution-description">
+
+            <strong>Objective</strong>
+
+            <p>
+                {{ case.description or "No objective provided." }}
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="panel">
+
+    <div class="panel-header">
+
+        <div>
+            <h3>Test Steps</h3>
+            <p>
+                Record the actual result and execution status for every step.
+            </p>
+        </div>
+
+        <span class="count-badge">
+            {{ steps|length }} Steps
+        </span>
+
+    </div>
+
+
+    {% if steps %}
+
+    <form
+        method="POST"
+        action="{{ url_for('run_execution', case_id=case.id) }}">
+
+        {% for step in steps %}
+
+        <div class="execution-step">
+
+            <div class="step-number">
+                {{ step.step_number }}
+            </div>
+
+
+            <div class="step-content">
+
+                <div class="step-block">
+
+                    <div class="step-label">
+                        ACTION
+                    </div>
+
+                    <div class="step-text">
+                        {{ step.action }}
+                    </div>
+
+                </div>
+
+
+                <div class="step-block">
+
+                    <div class="step-label">
+                        EXPECTED RESULT
+                    </div>
+
+                    <div class="step-text expected">
+                        {{ step.expected_result }}
+                    </div>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        Actual Result
+                    </label>
+
+                    <textarea
+                        name="actual_{{ step.id }}"
+                        class="form-control"
+                        rows="3"
+                        placeholder="Enter the result observed during execution...">{{ step.actual_result or "" }}</textarea>
+
+                </div>
+
+
+                <div class="step-status-section">
+
+                    <label class="status-title">
+                        Execution Status
+                    </label>
+
+
+                    <div class="step-status-options">
+
+
+                        <label class="status-option">
+
+                            <input
+                                type="radio"
+                                name="step_status_{{ step.id }}"
+                                value="Passed"
+                                {% if step.status == "Passed" %}
+                                checked
+                                {% endif %}>
+
+                            <span class="option pass-option">
+
+                                <i class="bi bi-check-circle-fill"></i>
+                                Pass
+
+                            </span>
+
+                        </label>
+
+
+                        <label class="status-option">
+
+                            <input
+                                type="radio"
+                                name="step_status_{{ step.id }}"
+                                value="Failed"
+                                {% if step.status == "Failed" %}
+                                checked
+                                {% endif %}>
+
+                            <span class="option fail-option">
+
+                                <i class="bi bi-x-circle-fill"></i>
+                                Fail
+
+                            </span>
+
+                        </label>
+
+
+                        <label class="status-option">
+
+                            <input
+                                type="radio"
+                                name="step_status_{{ step.id }}"
+                                value="Blocked"
+                                {% if step.status == "Blocked" %}
+                                checked
+                                {% endif %}>
+
+                            <span class="option block-option">
+
+                                <i class="bi bi-slash-circle-fill"></i>
+                                Block
+
+                            </span>
+
+                        </label>
+
+
+                        <label class="status-option">
+
+                            <input
+                                type="radio"
+                                name="step_status_{{ step.id }}"
+                                value="Not Run"
+                                {% if step.status == "Not Run" %}
+                                checked
+                                {% endif %}>
+
+                            <span class="option notrun-option">
+
+                                <i class="bi bi-clock-fill"></i>
+                                Not Run
+
+                            </span>
+
+                        </label>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+
+        <div class="execution-footer">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label>Executed By</label>
+
+                    <input
+                        type="text"
+                        name="executed_by"
+                        class="form-control"
+                        value="Test Engineer"
+                        required>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Execution Comments</label>
+
+                    <input
+                        type="text"
+                        name="comments"
+                        class="form-control"
+                        placeholder="Optional execution notes...">
+
+                </div>
+
+            </div>
+
+
+            <button
+                type="submit"
+                class="btn btn-primary btn-lg">
+
+                <i class="bi bi-check2-circle"></i>
+                Complete Execution
+
+            </button>
+
+        </div>
+
+    </form>
+
+    {% else %}
+
+    <div class="empty-state">
+
+        <i class="bi bi-list-ol"></i>
+
+        <h3>No test steps defined</h3>
+
+        <p>Add steps below before starting execution.</p>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<div class="panel">
+
+    <div class="panel-header">
+
+        <div>
+            <h3>Add Test Step</h3>
+            <p>Define an action and its expected result.</p>
+        </div>
+
+    </div>
+
+
+    <form
+        method="POST"
+        action="{{ url_for('add_step', case_id=case.id) }}">
+
+        <div class="form-grid">
+
+            <div class="form-group">
+
+                <label>Test Action</label>
+
+                <textarea
+                    name="action"
+                    class="form-control"
+                    rows="4"
+                    placeholder="Example: Enter valid username and password."
+                    required></textarea>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>Expected Result</label>
+
+                <textarea
+                    name="expected_result"
+                    class="form-control"
+                    rows="4"
+                    placeholder="Example: Credentials should be accepted."
+                    required></textarea>
+
+            </div>
+
+        </div>
+
+
+        <button
+            type="submit"
+            class="btn btn-secondary">
+
+            <i class="bi bi-plus-lg"></i>
+            Add Test Step
+
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

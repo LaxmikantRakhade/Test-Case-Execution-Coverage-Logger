@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>TestFlow Execution Report</title>
+
+<style>
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 40px;
+    color: #1f2937;
+}
+
+h1 {
+    margin-bottom: 5px;
+}
+
+.subtitle {
+    color: #6b7280;
+    margin-bottom: 30px;
+}
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.card {
+    border: 1px solid #ddd;
+    padding: 18px;
+    border-radius: 8px;
+}
+
+.card span {
+    display: block;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.card strong {
+    display: block;
+    font-size: 28px;
+    margin-top: 5px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th,
+td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: left;
+}
+
+th {
+    background: #f3f4f6;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>TestFlow Execution Report</h1>
+
+<div class="subtitle">
+Generated {{ generated_at }}
+</div>
+
+
+<div class="summary">
+
+<div class="card">
+<span>Total Test Cases</span>
+<strong>{{ metrics.total }}</strong>
+</div>
+
+<div class="card">
+<span>Passed</span>
+<strong>{{ metrics.passed }}</strong>
+</div>
+
+<div class="card">
+<span>Failed</span>
+<strong>{{ metrics.failed }}</strong>
+</div>
+
+<div class="card">
+<span>Coverage</span>
+<strong>{{ metrics.coverage }}%</strong>
+</div>
+
+</div>
+
+
+<h2>Execution History</h2>
+
+<table>
+
+<thead>
+
+<tr>
+<th>ID</th>
+<th>Test Case</th>
+<th>Suite</th>
+<th>Status</th>
+<th>Executed By</th>
+<th>Date</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for execution in executions %}
+
+<tr>
+
+<td>
+TC-{{ "%03d"|format(execution.test_case_id) }}
+</td>
+
+<td>
+{{ execution.test_title }}
+</td>
+
+<td>
+{{ execution.suite_name }}
+</td>
+
+<td>
+{{ execution.status }}
+</td>
+
+<td>
+{{ execution.executed_by }}
+</td>
+
+<td>
+{{ execution.execution_time }}
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</body>
+
+</html>

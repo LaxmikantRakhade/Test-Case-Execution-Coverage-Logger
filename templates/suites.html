@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}Test Suites | TestFlow{% endblock %}
+
+{% block top_title %}Test Suites{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <div>
+        <div class="eyebrow">WORKSPACE</div>
+        <h1>Test Suites</h1>
+        <p>Organize test cases into logical testing groups.</p>
+    </div>
+
+</div>
+
+
+<div class="two-column">
+
+    <div class="panel">
+
+        <div class="panel-header">
+
+            <div>
+                <h3>Create Test Suite</h3>
+                <p>Add a new suite to your workspace.</p>
+            </div>
+
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('add_suite') }}">
+
+            <div class="form-group">
+
+                <label>Suite Name</label>
+
+                <input
+                    type="text"
+                    name="name"
+                    class="form-control"
+                    placeholder="e.g. Authentication Testing"
+                    required>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>Description</label>
+
+                <textarea
+                    name="description"
+                    class="form-control"
+                    rows="4"
+                    placeholder="Describe the purpose of this suite..."></textarea>
+
+            </div>
+
+
+            <button
+                type="submit"
+                class="btn btn-primary">
+
+                <i class="bi bi-plus-lg"></i>
+                Create Suite
+
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <div class="panel">
+
+        <div class="panel-header">
+
+            <div>
+                <h3>Available Suites</h3>
+                <p>Test organization and case counts.</p>
+            </div>
+
+            <span class="count-badge">
+                {{ suites|length }}
+            </span>
+
+        </div>
+
+
+        {% if suites %}
+
+        <div class="suite-list">
+
+            {% for suite in suites %}
+
+            <div class="suite-item">
+
+                <div class="suite-icon">
+                    <i class="bi bi-folder2-open"></i>
+                </div>
+
+                <div class="suite-info">
+
+                    <strong>{{ suite.name }}</strong>
+
+                    <p>
+                        {{ suite.description or "No description provided." }}
+                    </p>
+
+                    <small>
+                        {{ suite.case_count }} test cases
+                    </small>
+
+                </div>
+
+
+                <form method="POST"
+                      action="{{ url_for('delete_suite', suite_id=suite.id) }}"
+                      onsubmit="return confirm('Delete this suite and its test cases?');">
+
+                    <button
+                        type="submit"
+                        class="icon-button danger-button">
+
+                        <i class="bi bi-trash3"></i>
+
+                    </button>
+
+                </form>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state small-empty">
+
+            <i class="bi bi-folder-plus"></i>
+
+            <h3>No suites created</h3>
+
+            <p>Create your first suite to organize testing.</p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
